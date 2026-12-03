@@ -281,12 +281,9 @@ class HoneypotSession:
                 fake_shell = FakeShell(channel, client_ip)
                 fake_shell.handle()
             elif ssh_interface.is_exec:
+                # Output, exit status and EOF are already sent when this event is set,
+                # so the session can close right away instead of idling for up to 5 seconds.
                 ssh_interface.exec_done_event.wait(timeout=10)
-                # Allow client to read command output and close gracefully
-                time_waited = 0.0
-                while transport.is_active() and not channel.closed and time_waited < 5.0:
-                    time.sleep(0.05)
-                    time_waited += 0.05
 
         except paramiko.SSHException as e:
             log_error(f"SSH error from {client_ip}: {e}")
